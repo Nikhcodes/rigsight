@@ -1,0 +1,25 @@
+# Build output
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Secrets - never commit these
+.env
+*.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Maven wrapper (optional - remove if you want to include it)
+!.mvn/wrapper/maven-wrapper.jar
+application-local.yml

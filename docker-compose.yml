@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+
+  # ── PostgreSQL ───────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: rigsight-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       rigsight
+      POSTGRES_USER:     rigsight
+      POSTGRES_PASSWORD: rigsight
+    ports:
+      - "5432:5432"
+    volumes:
+      - rigsight-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rigsight -d rigsight"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── RigSight Application ─────────────────────────────────────────────
+  rigsight:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rigsight-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL:           jdbc:postgresql://postgres:5432/rigsight
+      DB_USER:          rigsight
+      DB_PASS:          rigsight
+      # IMPORTANT: Replace with a secure 32+ character random string in production
+      JWT_SECRET:       local-dev-secret-change-in-production-must-be-long
+      JWT_EXPIRY_HOURS: 24
+      SCHEDULER_INTERVAL_MS: 7000
+      ADMIN_USERNAME:   admin
+      ADMIN_PASSWORD:   admin123!
+    ports:
+      - "8080:8080"
+
+volumes:
+  rigsight-pgdata:
